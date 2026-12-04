@@ -51,9 +51,7 @@ sustituye por un **relé de nivel** con sondas (electrodos E1-E2-E3):
 L ─ QF2 ─ F2 ─┬─ F1 95-96 ─ SA1 ─┬─ (pos. 2) ─ S0 ─┬─ S1 ──────┬───────────┬─ KM1 (A1-A2) ─┐
               │                  │                  └─ KM1 13-14 ┘           └─ H1 verde ────┤
               │                  └─ (pos. 3) ─┬─ B1 tanque ─ RN 11-14 ──────┘                │
-              │                               └─ RN A1 ══ relé de nivel ══ A2 ──────────────┤
-              │                                         E1 E2 E3 → sondas (baja tensión interna)
-
+              │                               └─ RN (A1-A2) bobina del relé de nivel ───────┤
               └─ F1 97-98 ─ H2 rojo ─────────────────────────────────────────────────────────┤
 N ─ QF2 ─ F2 ─────────────────────────────────────────────────────────────────────────────── ┘
 ```
@@ -67,14 +65,10 @@ Nada se alimenta: ni la bomba ni el relé de nivel.
 S1 arranca, KM1 13-14 retiene y S0 para. El relé de nivel **no** se alimenta en manual.
 
 ### Posición 3 – AUTOMÁTICO (sin retención)
-Al pasar a automático se alimenta A1-A2 y el relé de nivel queda en servicio. Su lógica con las
-sondas es la de un relé de nivel de vaciado (protección contra marcha en seco):
-
-- El agua llega a **E1 (máximo)** → el relé **cierra 11-14**.
-- El agua baja de E1 pero sigue tocando **E2 (mínimo)** → **se mantiene** cerrado.
-- El agua baja de **E2** → **abre 11-14** y la bomba para.
-- Vuelve a cerrar solo cuando el agua llega otra vez a E1. Esta histéresis evita que la bomba
-  arranque y pare seguido.
+- El selector alimenta **directo A1** del relé de nivel RN (A2 va al neutro) y el relé queda en servicio.
+- El contacto **RN 11-14** va en serie con la boya del tanque **B1** hacia la bobina de KM1.
+- La bomba funciona solo si **el tanque pide agua (B1 cerrada)** y **la cisterna tiene agua
+  (RN 11-14 cerrado)**.
 
 | Tanque elevado (B1) | Cisterna (relé de nivel) | Bomba |
 |---|---|---|
@@ -82,20 +76,35 @@ sondas es la de un relé de nivel de vaciado (protección contra marcha en seco)
 | Lleno → B1 abierta | Con agua | Parada |
 | Bajo | Sin agua → RN 11-14 abierto | Parada (protección contra marcha en seco) |
 
-### Cómo se representa en CADe_SIMU
-CADe_SIMU no tiene un relé de nivel, así que en el esquema se dibuja su **circuito interno
-equivalente** (solo para poder simularlo):
+## Relé de nivel: conexión y funcionamiento
 
-| Elemento del esquema | Qué representa |
+En el esquema solo aparecen la **bobina A1-A2** y el **contacto 11-14** del relé de nivel. Las sondas
+se conectan aparte, directamente en los bornes del relé.
+
+| Borne del relé | Se conecta a |
 |---|---|
-| RNA (A1-A2) | Alimentación del relé de nivel, directa desde SA1 posición 3 |
-| RNA 13-14 | Tensión interna que el relé aplica a las sondas (en el relé real es baja tensión) |
-| SN1 (E3-E1) | Agua tocando la sonda de **máximo** E1 |
-| SN2 (E3-E2) | Agua tocando la sonda de **mínimo** E2 |
-| RN 13-14 | Mantenimiento interno (histéresis entre E1 y E2) |
-| RN (bobina) + RN 11-14 | Relé de salida del relé de nivel |
+| **A1** | Salida de SA1 posición 3 (AUTOMÁTICO), 220 V |
+| **A2** | Neutro del mando |
+| **E1** | Sonda de **nivel máximo** en la cisterna |
+| **E2** | Sonda de **nivel mínimo** en la cisterna |
+| **E3** | Sonda **común** (la más baja, o la carcasa metálica del tanque) |
+| **11-14** | Contacto NA en serie con B1 hacia la bobina de KM1 |
 
-En la instalación real solo se cablean los bornes A1, A2, E1, E2, E3, 11 y 14 del relé.
+> ⚠️ **E1, E2 y E3 van solo a las sondas.** Nunca se les conecta la salida del selector ni ningún
+> cable de 220 V: el relé alimenta las sondas con su propia tensión interna baja. Llevar 220 V a
+> esos bornes quema el relé.
+
+**Funcionamiento** (relé de nivel en modo vaciado, protección contra marcha en seco):
+
+1. Al poner SA1 en **3 AUTOMÁTICO**, A1-A2 recibe 220 V y el relé empieza a vigilar las sondas.
+2. Cuando el agua de la cisterna toca **E1 (máximo)**, el relé **cierra 11-14** y la bomba puede
+   arrancar (si B1 está cerrada).
+3. Mientras la bomba saca agua, el nivel baja de E1 pero sigue tocando **E2 (mínimo)**: el relé
+   **mantiene 11-14 cerrado**.
+4. Cuando el agua baja de **E2**, el relé **abre 11-14** y la bomba para antes de trabajar en seco.
+5. No vuelve a cerrar hasta que el agua llega otra vez a **E1**. La diferencia entre E1 y E2 evita
+   que la bomba arranque y pare seguido.
+6. En las posiciones 1 y 2 el relé de nivel no recibe tensión y 11-14 queda abierto.
 
 ### Señalización
 - **H1 verde**: en paralelo con KM1, encendido con la bomba en marcha.
@@ -107,17 +116,15 @@ En la instalación real solo se cablean los bornes A1, A2, E1, E2, E3, 11 y 14 d
 2. Cerrar **QF1** y **QF2** con un clic.
 3. Clic en **SA1** para cambiar de posición (I → II → III).
 4. **Manual**: S1 marcha, S0 paro.
-5. **Automático**: se energiza el relé de nivel y arranca la bomba. Clic en **SN1** = el agua baja
-   de E1; clic en **SN2** = el agua baja de E2; clic en **B1** = tanque lleno.
+5. **Automático**: se energiza la bobina del relé de nivel RN, cierra 11-14 y arranca la bomba.
+   Clic en **B1** = tanque lleno. (CADe_SIMU no simula sondas: en la simulación RN 11-14 se cierra
+   en cuanto la bobina recibe tensión, como si la cisterna tuviera agua.)
 6. **Falla**: clic en el relé térmico F1 del circuito de potencia.
 
 Pruebas hechas en la simulación:
 
 - [x] Manual: marcha, autorretención y paro; RN no se energiza.
-- [x] Automático: al seleccionar la posición 3 se alimenta A1-A2, cierra RN 11-14 y arranca la bomba.
-- [x] El agua baja de E1 (SN1 abierto): RN se mantiene por E2 y la bomba sigue.
-- [x] El agua baja de E2 (SN2 abierto): RN abre 11-14 y la bomba para.
-- [x] El agua sube a E2: RN sigue abierto; sube a E1: RN cierra y la bomba arranca.
+- [x] Automático: al seleccionar la posición 3, SA1 alimenta directo A1, cierra RN 11-14 y arranca la bomba.
 - [x] Automático: tanque lleno (B1 abierta) → la bomba para.
 - [x] Falla del térmico: KM1 cae, el verde se apaga y se enciende solo el rojo.
 
