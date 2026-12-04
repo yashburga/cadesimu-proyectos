@@ -6,6 +6,7 @@ Esquemas eléctricos de automatismos industriales para **CADe_SIMU V4.2**, docum
 |---|---|
 | [Bomba_Agua_1F_220V](Bomba_Agua_1F_220V/) | Arranque directo de electrobomba monofásica 220 V con selector 1-2-3 (apagado / manual / automático), dos boyas (tanque elevado y cisterna), llave bipolar con fusibles en L y N para el mando, y pilotos verde (marcha) y rojo (falla) |
 | [Bomba_Agua_1F_220V_Rele_Nivel](Bomba_Agua_1F_220V_Rele_Nivel/) | Variante con **relé de nivel**: en automático la boya de la cisterna se reemplaza por el contacto 11-14 de un relé de nivel con sondas E1-E2-E3; el selector (posición 3) alimenta directo A1 |
+| [Control de dos variadores](Control_Dos_Variadores/) | Dos variadores de frecuencia con mando 220 V: contactor general KM1 con emergencia y selector, START/STOP por relés de 8 pines con contacto seco a la entrada 02, y pilotos rojos solo de falla mediante relé intermedio de la salida de relé del variador |
 
 ## Acceso a los archivos `.cad`
 
