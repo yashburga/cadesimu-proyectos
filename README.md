@@ -1,0 +1,18 @@
+# Proyectos CADe_SIMU
+
+Esquemas eléctricos de automatismos industriales para **CADe_SIMU V4.2**, documentados y probados en la simulación.
+
+| Proyecto | Descripción |
+|---|---|
+| [Bomba_Agua_1F_220V](Bomba_Agua_1F_220V/) | Arranque directo de electrobomba monofásica 220 V con selector 1-2-3 (apagado / manual / automático), dos boyas (tanque elevado y cisterna), llave bipolar con fusibles en L y N para el mando, y pilotos verde (marcha) y rojo (falla) |
+
+## Acceso a los archivos `.cad`
+
+Aquí se publican la documentación y la imagen de cada esquema. Los archivos `.cad` para
+simular en CADe_SIMU están en un repositorio privado y se entregan **solo con autorización**.
+Para pedir acceso, abre un [Issue](../../issues/new?title=Solicitud%20de%20acceso%20a%20archivos%20.cad)
+indicando tu usuario de GitHub y el proyecto que te interesa.
+
+## Requisitos
+
+- [CADe_SIMU](https://cade-simu.com/) V4.2 para abrir y simular los `.cad`. En Linux funciona con Wine.

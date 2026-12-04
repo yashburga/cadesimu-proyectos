@@ -1,0 +1,4 @@
+# Los esquemas .cad y sus scripts van en el repo privado (cadesimu-proyectos-privado)
+*.cad
+*.CAD
+generar_*.py
